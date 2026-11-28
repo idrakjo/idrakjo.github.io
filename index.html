@@ -335,7 +335,21 @@ const COMING_SOON = [{ name:"مواد أخرى قريباً", desc:"نعمل ع�
 const PRODUCTS = [
   { id:"dossier",  name:"الدوسية",            icon:"📘", tone:"t1", paid:false, core:true, desc:"الدوسية الكاملة للفصلين بتصميم إدراك" },
   { id:"videos",   name:"فيديوهات الشرح",     icon:"🎬", tone:"t2", paid:false, core:true, desc:"شرح كل درس بالفيديو" },
-  { id:"summaries",name:"الملخصات",           icon:"📝", tone:"t3", paid:false, core:true, desc:"ملخصات مكثفة لكل درس ووحدة" },
+  { id:"summaries",name:"الملخصات",           icon:"📝", tone:"t3", paid:false, core:true, desc:"ملخصات مكثفة لكل درس ووحدة",
+    items:[
+      { id:"s_u1l1i", sub:"الوحدة الأولى", name:"علم النفس طرقه وميادينه إنفوجرافيك" },
+      { id:"s_u1l2", sub:"الوحدة الأولى", name:"المنظورات المفسرة للسلوك الإنساني" },
+      { id:"s_u1l2i", sub:"الوحدة الأولى", name:"منظورات تفسير السلوك إنفوجرافيك" },
+      { id:"s_u2l3", sub:"الوحدة الثانية", name:"الجهاز العصبي والسلوك" },
+      { id:"s_u2l4", sub:"الوحدة الثانية", name:"جهاز الغدد الصماء والهرمونات" },
+      { id:"s_u3ab", sub:"الوحدة الثالثة", name:"شريط العمر من ما قبل الولادة حتى الشيخوخة" },
+      { id:"s_u3l3", sub:"الوحدة الثالثة", name:"تطور التفكير والأخلاق عند الطفل" },
+      { id:"s_u3l4", sub:"الوحدة الثالثة", name:"خصوصية مرحلة المراهقة" },
+      { id:"s_u4l4", sub:"الوحدة الرابعة", name:"كيف أطور مهاراتي في التعلم" },
+      { id:"s_u5", sub:"الوحدة الخامسة", name:"الذكاء الدروس من 1 إلى 4" },
+      { id:"s_u6l1", sub:"الوحدة السادسة", name:"الدافعية خصائصها وأهميتها" },
+      { id:"s_u6l24", sub:"الوحدة السادسة", name:"الحاجات الإنسانية الدروس 2 و3 و4" }
+    ]},
   { id:"reviews",  name:"المراجعات",          icon:"🔁", tone:"t4", paid:false, core:true, desc:"مراجعات نهائية قبل الامتحان" },
   { id:"exams",    name:"الامتحانات الإلكترونية", icon:"✅", tone:"t1", paid:false, desc:"إتقان الدروس والمراجعات والمحاكاة الوزارية وتحدي سلمى بتصحيح فوري",
     parts:[
@@ -360,7 +374,22 @@ const PRODUCTS = [
    لا تضع هنا أبداً رابط المحتوى المدفوع الكامل */
 const LINKS = {
   psychology:{
-    dossier:{open:""}, videos:{open:""}, summaries:{open:""}, reviews:{open:""},
+    dossier:{open:""}, videos:{open:""}, reviews:{open:""},
+    /* ملفات الملخصات محفوظة في مستودع GitHub داخل files/summaries */
+    summaries:{
+      s_u1l1i:{ open:"https://idrakjo.github.io/files/summaries/u1-l1-infographic.pdf" },
+      s_u1l2:{ open:"https://idrakjo.github.io/files/summaries/u1-l2.pdf" },
+      s_u1l2i:{ open:"https://idrakjo.github.io/files/summaries/u1-l2-infographic.pdf" },
+      s_u2l3:{ open:"https://idrakjo.github.io/files/summaries/u2-l3.pdf" },
+      s_u2l4:{ open:"https://idrakjo.github.io/files/summaries/u2-l4.pdf" },
+      s_u3ab:{ open:"https://idrakjo.github.io/files/summaries/u3-age-bar.pdf" },
+      s_u3l3:{ open:"https://idrakjo.github.io/files/summaries/u3-l3.pdf" },
+      s_u3l4:{ open:"https://idrakjo.github.io/files/summaries/u3-l4.pdf" },
+      s_u4l4:{ open:"https://idrakjo.github.io/files/summaries/u4-l4.pdf" },
+      s_u5:{ open:"https://idrakjo.github.io/files/summaries/u5.pdf" },
+      s_u6l1:{ open:"https://idrakjo.github.io/files/summaries/u6-l1.pdf" },
+      s_u6l24:{ open:"https://idrakjo.github.io/files/summaries/u6-l2-l4.pdf" }
+    },
     /* موقع امتحانات إدراك على Google Apps Script — يدار من مشروع إدراك 3 الامتحانات */
     exams:{ open:"https://script.google.com/macros/s/AKfycbzRl6nq2FhXGCDZ6xUMVo97ylvfOa7fqZ4U0jIlc-r9UXyvCeFfmYmfG5JUB6CnSQiE/exec" },
     guidance:{open:""}, tips:{open:""},
@@ -453,8 +482,8 @@ function productSheet(pid, sid){
     const list = own.length ? own : [{id:null, name:p.name}];
     body += `<div class="items">` + list.map(it => {
       const l = it.id ? (L[it.id]||{}) : L;
-      return `<div class="item"><div class="ih"><b>${it.name}</b>${l.open?'<span class="badge free" style="position:static">مجاني</span>':'<span class="soon-tag">قريباً</span>'}</div>
-      <div class="row">${linkBtn(l.open,'f', p.id==="games" ? '🎮 العب الآن' : 'افتح الآن')}</div></div>`;
+      return `<div class="item"><div class="ih"><div>${it.sub?`<small style="display:block;color:var(--orange-d);font-size:12px;font-weight:800;line-height:1.4">${it.sub}</small>`:''}<b>${it.name}</b></div>${l.open?'<span class="badge free" style="position:static">مجاني</span>':'<span class="soon-tag">قريباً</span>'}</div>
+      <div class="row">${linkBtn(l.open,'f', p.id==="games" ? '🎮 العب الآن' : p.id==="summaries" ? '📄 افتح الملخص' : 'افتح الآن')}</div></div>`;
     }).join("") + `</div>`;
   }
   openSheet(body);
