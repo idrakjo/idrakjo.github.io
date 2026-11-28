@@ -227,7 +227,7 @@ footer .brand{justify-content:center;margin-bottom:6px}
         <div class="hero-photo"><img src="img/teacher-point.webp?v=2" alt="الأستاذ يوسف العقيلي"></div>
         <div class="hero-cta">
           <a href="#subjects" class="btn primary js-scroll">اختر مادتك</a>
-          <a href="#" class="btn wa js-wa" data-msg="مرحبا أستاذ يوسف أريد الاستفسار عن منتجات إدراك"><svg><use href="#wa"/></svg>اطلب عبر واتساب</a>
+          <a href="#" class="btn wa js-wa" data-msg="مرحبا أستاذ يوسف أريد الاستفسار عن منتجات إدراك"><svg><use href="#wa"/></svg>تواصل عبر واتساب</a>
           <a href="#about" class="btn ghost">تعرّف على الأستاذ</a>
         </div>
       </div>
@@ -246,18 +246,18 @@ footer .brand{justify-content:center;margin-bottom:6px}
 
   <section class="sec"><div class="wrap">
     <div class="freebox">
-      <h2>جرّب قبل أن تشتري</h2>
-      <p>عينات مجانية من الدوسية والملخصات والامتحانات وفيديوهات الشرح</p>
+      <h2>كل شيء مجاني الآن</h2>
+      <p>الدوسية والملخصات والامتحانات وفيديوهات الشرح مجاناً لكل طلاب إدراك</p>
       <div class="chips" id="freeChips"></div>
     </div>
   </div></section>
 
   <section class="sec"><div class="wrap">
-    <div class="sec-h"><div class="num">٣</div><div><h2>كيف تطلب</h2><p>ثلاث خطوات فقط</p></div></div>
+    <div class="sec-h"><div class="num">٣</div><div><h2>كيف تبدأ</h2><p>ثلاث خطوات فقط</p></div></div>
     <div class="steps">
-      <div class="step"><div class="n">١</div><div><b>اختر المادة والمنتج</b><span>وشاهد العينة المجانية أولاً</span></div></div>
-      <div class="step"><div class="n">٢</div><div><b>اضغط اطلب الآن</b><span>تفتح رسالة واتساب جاهزة باسم المنتج</span></div></div>
-      <div class="step"><div class="n">٣</div><div><b>استلم منتجك</b><span>بعد تأكيد الطلب يصلك الرابط الخاص بك</span></div></div>
+      <div class="step"><div class="n">١</div><div><b>اختر مادتك</b><span>وشاهد كل منتجاتها في صفحة واحدة</span></div></div>
+      <div class="step"><div class="n">٢</div><div><b>افتح ما تحتاجه</b><span>كل المنتجات مجانية الآن</span></div></div>
+      <div class="step"><div class="n">٣</div><div><b>عندك سؤال</b><span>راسلني على واتساب وأرد عليك بنفسي</span></div></div>
     </div>
   </div></section>
 
@@ -320,22 +320,23 @@ const SITE = {
 };
 
 const SUBJECTS = [
-  { id:"psychology", name:"علوم النفس والاجتماع", tag:"الفرع الأدبي", color:"c1", icon:"brain",
+  { id:"psychology", name:"علوم النفس والاجتماع", tag:"لحقلي الأعمال والشريعة والقانون", color:"c1", icon:"brain",
     desc:"شرح كامل للفصلين ١٤ وحدة و٥٦ درساً بأسلوب السؤال والجواب" },
-  { id:"finance", name:"الثقافة المالية", tag:"الفرع الإداري والشرعي", color:"c2", icon:"coin",
+  { id:"finance", name:"الثقافة المالية", tag:"لحقلي الأعمال والشريعة والقانون", color:"c2", icon:"coin",
     desc:"دوسية الثقافة المالية مع الأستاذ يعقوب العقيلي وأسئلة الوزارة" }
 ];
 /* مادة قادمة — احذف السطر أو غيّر الاسم */
 const COMING_SOON = [{ name:"مواد أخرى قريباً", desc:"نعمل على إضافة مواد جديدة لإدراك" }];
 
 /* أنواع المنتجات
-   paid:true  = مدفوع يعرض عينة مجانية وزر طلب
+   paid:true  = مدفوع يعرض عينة مجانية وزر طلب — كل المنتجات مجانية الآن بقرار الأستاذ يوسف 28/11/2026
+   core:true  = يظهر في المنتجات الأساسية في صفحة المادة
    paid:false = مجاني يفتح الرابط مباشرة */
 const PRODUCTS = [
-  { id:"dossier",  name:"الدوسية",            icon:"📘", tone:"t1", paid:true,  desc:"الدوسية الكاملة للفصلين بتصميم إدراك" },
-  { id:"videos",   name:"فيديوهات الشرح",     icon:"🎬", tone:"t2", paid:true,  desc:"شرح كل درس بالفيديو" },
-  { id:"summaries",name:"الملخصات",           icon:"📝", tone:"t3", paid:true,  desc:"ملخصات مكثفة لكل درس ووحدة" },
-  { id:"reviews",  name:"المراجعات",          icon:"🔁", tone:"t4", paid:true,  desc:"مراجعات نهائية قبل الامتحان" },
+  { id:"dossier",  name:"الدوسية",            icon:"📘", tone:"t1", paid:false, core:true, desc:"الدوسية الكاملة للفصلين بتصميم إدراك" },
+  { id:"videos",   name:"فيديوهات الشرح",     icon:"🎬", tone:"t2", paid:false, core:true, desc:"شرح كل درس بالفيديو" },
+  { id:"summaries",name:"الملخصات",           icon:"📝", tone:"t3", paid:false, core:true, desc:"ملخصات مكثفة لكل درس ووحدة" },
+  { id:"reviews",  name:"المراجعات",          icon:"🔁", tone:"t4", paid:false, core:true, desc:"مراجعات نهائية قبل الامتحان" },
   { id:"exams",    name:"الامتحانات الإلكترونية", icon:"✅", tone:"t1", paid:false, desc:"إتقان الدروس والمراجعات والمحاكاة الوزارية وتحدي سلمى بتصحيح فوري",
     parts:[
       { id:"lesson",   name:"امتحانات الدروس" },
@@ -359,7 +360,7 @@ const PRODUCTS = [
    لا تضع هنا أبداً رابط المحتوى المدفوع الكامل */
 const LINKS = {
   psychology:{
-    dossier:{sample:""}, videos:{sample:""}, summaries:{sample:""}, reviews:{sample:""},
+    dossier:{open:""}, videos:{open:""}, summaries:{open:""}, reviews:{open:""},
     /* موقع امتحانات إدراك على Google Apps Script — يدار من مشروع إدراك 3 الامتحانات */
     exams:{ open:"https://script.google.com/macros/s/AKfycbzRl6nq2FhXGCDZ6xUMVo97ylvfOa7fqZ4U0jIlc-r9UXyvCeFfmYmfG5JUB6CnSQiE/exec" },
     guidance:{open:""}, tips:{open:""},
@@ -369,7 +370,7 @@ const LINKS = {
     }
   },
   finance:{
-    dossier:{sample:""}, videos:{sample:""}, summaries:{sample:""}, reviews:{sample:""},
+    dossier:{open:""}, videos:{open:""}, summaries:{open:""}, reviews:{open:""},
     exams:{ open:"" },
     guidance:{open:""}, tips:{open:""}, games:{open:""}
   }
@@ -409,7 +410,7 @@ function renderHome(){
     </button>`).join("");
 
   $("#freeChips").innerHTML = SUBJECTS.map(s =>
-    `<a class="chip" href="#${s.id}">عينات ${s.name}</a>`).join("") +
+    `<a class="chip" href="#${s.id}">${s.name}</a>`).join("") +
     `<a class="chip" ${SITE.youtube?`href="${SITE.youtube}" target="_blank" rel="noopener"`:'href="#" data-soon="1"'}>▶ قناة يوتيوب</a>`;
 }
 
@@ -426,8 +427,8 @@ function renderSubject(id){
       <h4>${p.name}</h4><small>${p.desc}</small>
     </button>`;
   $("#svBody").innerHTML =
-    `<div class="group-t">المنتجات الأساسية</div><div class="pgrid">${PRODUCTS.filter(p=>p.paid).map(card).join("")}</div>
-     <div class="group-t">مجاناً للجميع</div><div class="pgrid">${PRODUCTS.filter(p=>!p.paid).map(card).join("")}</div>
+    `<div class="group-t">المنتجات الأساسية</div><div class="pgrid">${PRODUCTS.filter(p=>p.core).map(card).join("")}</div>
+     <div class="group-t">إضافات للطالب</div><div class="pgrid">${PRODUCTS.filter(p=>!p.core).map(card).join("")}</div>
      <div style="margin:26px 0 10px"><a href="#" class="btn wa block js-wa" data-msg="مرحبا أستاذ يوسف أريد الاستفسار عن منتجات مادة ${s.name}"><svg><use href="#wa"/></svg>اسأل عن منتجات ${s.name}</a></div>`;
 }
 
