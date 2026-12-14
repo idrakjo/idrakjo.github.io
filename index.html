@@ -155,6 +155,22 @@ section.sec{padding:34px 0}
 .group-t{font-weight:800;font-size:15px;color:var(--muted);margin:22px 0 10px;display:flex;align-items:center;gap:8px}
 .group-t:after{content:"";flex:1;height:1px;background:var(--line)}
 
+/* ورقة الجيران — زر أعلى الرئيسية */
+.neigh{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;margin:0 auto 18px;background:var(--orange);color:#fff;border-radius:20px;padding:14px 16px;text-align:right;box-shadow:0 6px 0 var(--orange-d);position:relative;transition:transform .15s}
+.neigh:active{transform:scale(.98)}
+.neigh .qr{flex:0 0 52px;height:52px;border-radius:14px;background:#fff;display:grid;place-items:center}
+.neigh .qr svg{width:34px;height:34px}
+.neigh .nt{flex:1;min-width:0}
+.neigh b{display:block;font-family:'Lalezar';font-weight:400;font-size:23px;line-height:1.2}
+.neigh small{display:block;font-size:13px;font-weight:700;opacity:.95;line-height:1.4}
+.neigh .arr{flex:0 0 36px;height:36px;border-radius:50%;background:#fff;color:var(--orange-d);display:grid;place-items:center;font-size:20px;font-weight:800}
+.neigh .new{position:absolute;top:-10px;right:18px;background:var(--navy);color:#fff;font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px}
+.neigh.wait{background:var(--navy);box-shadow:0 6px 0 var(--navy-d)}
+.neigh.wait .arr{color:var(--navy)}
+.neigh.wait .new{background:var(--orange)}
+.badge.soon{background:#F1F1F1;color:#888}
+.subj .av{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:10px}
+
 /* sheet */
 .overlay{position:fixed;inset:0;background:rgba(38,50,74,.45);z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
 .overlay.on{opacity:1;pointer-events:auto}
@@ -220,6 +236,7 @@ footer .brand{justify-content:center;margin-bottom:6px}
   <div class="hero">
     <div class="band o"></div><div class="band n"></div>
     <div class="wrap">
+      <div id="neighbors"></div>
       <span class="tape">توجيهي أردني</span>
       <h1><img src="img/stacked.svg" alt="إدراك" class="hero-logo"></h1>
       <p class="lead">افهم الدرس ولا تحفظه فقط<br>كل ما تحتاجه للتوجيهي في مكان واحد</p>
@@ -240,14 +257,14 @@ footer .brand{justify-content:center;margin-bottom:6px}
   </div></section>
 
   <section class="sec"><div class="wrap">
-    <div class="sec-h"><div class="num">٢</div><div><h2>ماذا ستجد في إدراك</h2><p>اختر المنتج ثم المادة</p></div></div>
+    <div class="sec-h"><div class="num">٢</div><div><h2>ماذا ستجد في إدراك</h2><p>المتاح الآن أولاً والباقي ينزل تباعاً</p></div></div>
     <div class="pgrid" id="homeProducts"></div>
   </div></section>
 
   <section class="sec"><div class="wrap">
     <div class="freebox">
-      <h2>كل شيء مجاني الآن</h2>
-      <p>الدوسية والملخصات والامتحانات وفيديوهات الشرح مجاناً لكل طلاب إدراك</p>
+      <h2>المتاح الآن مجاناً</h2>
+      <p id="freeText"></p>
       <div class="chips" id="freeChips"></div>
     </div>
   </div></section>
@@ -256,7 +273,7 @@ footer .brand{justify-content:center;margin-bottom:6px}
     <div class="sec-h"><div class="num">٣</div><div><h2>كيف تبدأ</h2><p>ثلاث خطوات فقط</p></div></div>
     <div class="steps">
       <div class="step"><div class="n">١</div><div><b>اختر مادتك</b><span>وشاهد كل منتجاتها في صفحة واحدة</span></div></div>
-      <div class="step"><div class="n">٢</div><div><b>افتح ما تحتاجه</b><span>كل المنتجات مجانية الآن</span></div></div>
+      <div class="step"><div class="n">٢</div><div><b>افتح المتاح</b><span>المنتجات مجانية وما لم ينزل بعد مكتوب عليه قريباً</span></div></div>
       <div class="step"><div class="n">٣</div><div><b>عندك سؤال</b><span>راسلني على واتساب وأرد عليك بنفسي</span></div></div>
     </div>
   </div></section>
@@ -319,11 +336,23 @@ const SITE = {
   youtube: ""   // رابط قناة يوتيوب
 };
 
+/* ورقة الجيران لطلاب التكميلي — زر أعلى الصفحة الرئيسية
+   ضع رابط الملف هنا بين علامتي التنصيص في url
+   ما دام الرابط فارغاً يظهر الزر بلون كحلي ومكتوب عليه موعد الإطلاق
+   show:false يخفي الزر كاملاً */
+const NEIGHBORS = {
+  show: true,
+  name: "ورقة الجيران لطلاب التكميلي",
+  url: "https://idrakjo.github.io/files/jiran/mukathaf-jiran.pdf",   // ضع رابط الملف هنا
+  ready: "مجانية مع امتحان تدريبي لكل وحدة برمز QR",
+  wait: "تنزل مجاناً الجمعة 11 كانون الأول"
+};
+
 const SUBJECTS = [
   { id:"psychology", name:"علوم النفس والاجتماع", tag:"لحقلي الأعمال والشريعة والقانون", color:"c1", icon:"brain",
-    desc:"شرح كامل للفصلين ١٤ وحدة و٥٦ درساً بأسلوب السؤال والجواب" },
+    desc:"الفصلان كاملان ١٤ وحدة و٥٦ درساً" },
   { id:"finance", name:"الثقافة المالية", tag:"لحقلي الأعمال والشريعة والقانون", color:"c2", icon:"coin",
-    desc:"دوسية الثقافة المالية مع الأستاذ يعقوب العقيلي وأسئلة الوزارة" }
+    desc:"بالشراكة مع الأستاذ يعقوب العقيلي" }
 ];
 /* مادة قادمة — احذف السطر أو غيّر الاسم */
 const COMING_SOON = [{ name:"مواد أخرى قريباً", desc:"نعمل على إضافة مواد جديدة لإدراك" }];
@@ -340,15 +369,22 @@ const PRODUCTS = [
       { id:"s_u1l1i", sub:"الوحدة الأولى", name:"علم النفس طرقه وميادينه إنفوجرافيك" },
       { id:"s_u1l2", sub:"الوحدة الأولى", name:"المنظورات المفسرة للسلوك الإنساني" },
       { id:"s_u1l2i", sub:"الوحدة الأولى", name:"منظورات تفسير السلوك إنفوجرافيك" },
+      { id:"s_u1l4", sub:"الوحدة الأولى", name:"الفروع الرئيسة لعلم النفس" },
       { id:"s_u2l3", sub:"الوحدة الثانية", name:"الجهاز العصبي والسلوك" },
       { id:"s_u2l4", sub:"الوحدة الثانية", name:"جهاز الغدد الصماء والهرمونات" },
       { id:"s_u3ab", sub:"الوحدة الثالثة", name:"شريط العمر من ما قبل الولادة حتى الشيخوخة" },
       { id:"s_u3l3", sub:"الوحدة الثالثة", name:"تطور التفكير والأخلاق عند الطفل" },
       { id:"s_u3l4", sub:"الوحدة الثالثة", name:"خصوصية مرحلة المراهقة" },
+      { id:"s_u4l2", sub:"الوحدة الرابعة", name:"كيف يتعلم الإنسان" },
+      { id:"s_u4l3", sub:"الوحدة الرابعة", name:"الذاكرة وأنواعها" },
       { id:"s_u4l4", sub:"الوحدة الرابعة", name:"كيف أطور مهاراتي في التعلم" },
-      { id:"s_u5", sub:"الوحدة الخامسة", name:"الذكاء الدروس من 1 إلى 4" },
+      { id:"s_u5", sub:"الوحدة الخامسة", name:"الذكاء الدروس من ١ إلى ٤" },
       { id:"s_u6l1", sub:"الوحدة السادسة", name:"الدافعية خصائصها وأهميتها" },
-      { id:"s_u6l24", sub:"الوحدة السادسة", name:"الحاجات الإنسانية الدروس 2 و3 و4" }
+      { id:"s_u6l24", sub:"الوحدة السادسة", name:"الحاجات الإنسانية الدروس ٢ و٣ و٤" },
+      { id:"s_u7l1", sub:"الوحدة السابعة", name:"مفهوم الشخصية ومكوناتها" },
+      { id:"s_u7l3", sub:"الوحدة السابعة", name:"أنماط الشخصية" },
+      { id:"s_u7l4", sub:"الوحدة السابعة", name:"الأبعاد الخمس الكبرى للشخصية" },
+      { id:"s_rev1", sub:"مراجعة شاملة", name:"الإجماع والخلاف عند العلماء" }
     ]},
   { id:"reviews",  name:"المراجعات",          icon:"🔁", tone:"t4", paid:false, core:true, desc:"مراجعات نهائية قبل الامتحان" },
   { id:"exams",    name:"الامتحانات الإلكترونية", icon:"✅", tone:"t1", paid:false, desc:"إتقان الدروس والمراجعات والمحاكاة الوزارية وتحدي سلمى بتصحيح فوري",
@@ -380,15 +416,22 @@ const LINKS = {
       s_u1l1i:{ open:"https://idrakjo.github.io/files/summaries/u1-l1-infographic.pdf" },
       s_u1l2:{ open:"https://idrakjo.github.io/files/summaries/u1-l2.pdf" },
       s_u1l2i:{ open:"https://idrakjo.github.io/files/summaries/u1-l2-infographic.pdf" },
+      s_u1l4:{ open:"https://idrakjo.github.io/files/summaries/u1-l4.pdf" },
       s_u2l3:{ open:"https://idrakjo.github.io/files/summaries/u2-l3.pdf" },
       s_u2l4:{ open:"https://idrakjo.github.io/files/summaries/u2-l4.pdf" },
       s_u3ab:{ open:"https://idrakjo.github.io/files/summaries/u3-age-bar.pdf" },
       s_u3l3:{ open:"https://idrakjo.github.io/files/summaries/u3-l3.pdf" },
       s_u3l4:{ open:"https://idrakjo.github.io/files/summaries/u3-l4.pdf" },
+      s_u4l2:{ open:"https://idrakjo.github.io/files/summaries/u4-l2.pdf" },
+      s_u4l3:{ open:"https://idrakjo.github.io/files/summaries/u4-l3.pdf" },
       s_u4l4:{ open:"https://idrakjo.github.io/files/summaries/u4-l4.pdf" },
       s_u5:{ open:"https://idrakjo.github.io/files/summaries/u5.pdf" },
       s_u6l1:{ open:"https://idrakjo.github.io/files/summaries/u6-l1.pdf" },
-      s_u6l24:{ open:"https://idrakjo.github.io/files/summaries/u6-l2-l4.pdf" }
+      s_u6l24:{ open:"https://idrakjo.github.io/files/summaries/u6-l2-l4.pdf" },
+      s_u7l1:{ open:"https://idrakjo.github.io/files/summaries/u7-l1.pdf" },
+      s_u7l3:{ open:"https://idrakjo.github.io/files/summaries/u7-l3.pdf" },
+      s_u7l4:{ open:"https://idrakjo.github.io/files/summaries/u7-l4.pdf" },
+      s_rev1:{ open:"https://idrakjo.github.io/files/summaries/review-agree-disagree.pdf" }
     },
     /* موقع امتحانات إدراك على Google Apps Script — يدار من مشروع إدراك 3 الامتحانات */
     exams:{ open:"https://script.google.com/macros/s/AKfycbzRl6nq2FhXGCDZ6xUMVo97ylvfOa7fqZ4U0jIlc-r9UXyvCeFfmYmfG5JUB6CnSQiE/exec" },
@@ -412,6 +455,14 @@ const subj = id => SUBJECTS.find(s => s.id === id);
 const prod = id => PRODUCTS.find(p => p.id === id);
 const icons = {brain:"brain", coin:"coin"};
 
+/* المتاح فعلاً يحسب من الروابط نفسها — أي منتج له رابط واحد على الأقل يظهر متاحاً وغيره يظهر قريباً */
+const hasLink = v => !v ? false : typeof v === "string" ? v.trim() !== "" : Object.values(v).some(hasLink);
+const availIn = (pid, sid) => hasLink((LINKS[sid]||{})[pid]);
+const availAny = pid => SUBJECTS.some(s => availIn(pid, s.id));
+const joinAr = a => a.length < 2 ? (a[0]||"") : a.slice(0,-1).join(" و") + " و" + a[a.length-1];
+const availNames = sid => PRODUCTS.filter(p => availIn(p.id, sid)).map(p => p.name);
+const byAvail = (list, f) => list.filter(f).concat(list.filter(p => !f(p)));
+
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200); }
 
 function linkBtn(url, cls, label, iconWa){
@@ -421,22 +472,39 @@ function linkBtn(url, cls, label, iconWa){
 }
 
 /* ---------- home ---------- */
+function renderNeighbors(){
+  const N = NEIGHBORS, box = $("#neighbors");
+  if(!N.show){ box.innerHTML = ""; return; }
+  const qr = `<svg viewBox="0 0 24 24"><path fill="${N.url?'#D9730A':'#1C3F94'}" d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm1-9h2v2H6V6Zm10 0h2v2h-2V6ZM6 16h2v2H6v-2Zm7-3h2v2h-2v-2Zm2 2h2v2h-2v-2Zm2-2h4v2h-2v2h-2v-4Zm-4 4h2v4h-2v-4Zm4 2h4v2h-4v-2Zm2-2h2v2h-2v-2Z"/></svg>`;
+  const inner = `<span class="new">${N.url?'جديد':'قريباً'}</span><span class="qr">${qr}</span>
+    <span class="nt"><b>${N.name}</b><small>${N.url?N.ready:N.wait}</small></span><span class="arr">←</span>`;
+  box.innerHTML = N.url
+    ? `<a class="neigh" href="${N.url}" target="_blank" rel="noopener">${inner}</a>`
+    : `<button class="neigh wait" data-wait="1">${inner}</button>`;
+}
+
 function renderHome(){
-  $("#subjectCards").innerHTML = SUBJECTS.map(s => `
+  renderNeighbors();
+  $("#subjectCards").innerHTML = SUBJECTS.map(s => { const av = availNames(s.id); return `
     <a class="subj ${s.color}" href="#${s.id}">
       <svg class="ico"><use href="#${icons[s.icon]}"/></svg>
       <span class="tag">${s.tag}</span>
       <h3>${s.name}</h3><p>${s.desc}</p>
+      <span class="av">${av.length ? 'متاح الآن ' + joinAr(av) : 'منتجاتها تنزل قريباً'}</span>
       <span class="go">←</span>
-    </a>`).join("") + COMING_SOON.map(s=>`
+    </a>`; }).join("") + COMING_SOON.map(s=>`
     <div class="subj soon"><span class="tag" style="background:var(--navy-l);color:var(--navy)">قريباً</span><h3>${s.name}</h3><p>${s.desc}</p></div>`).join("");
 
-  $("#homeProducts").innerHTML = PRODUCTS.map(p => `
+  $("#homeProducts").innerHTML = byAvail(PRODUCTS, p => availAny(p.id)).map(p => `
     <button class="pcard" data-pick="${p.id}">
-      <span class="badge ${p.paid?'paid':'free'}">${p.paid?'عينة مجانية':'مجاني'}</span>
+      <span class="badge ${availAny(p.id)?'free':'soon'}">${availAny(p.id)?'متاح مجاناً':'قريباً'}</span>
       <span class="pi ${p.tone}">${p.icon}</span>
       <h4>${p.name}</h4><small>${p.desc}</small>
     </button>`).join("");
+
+  const parts = SUBJECTS.filter(s => availNames(s.id).length).map(s => joinAr(availNames(s.id)) + " في " + s.name);
+  if(NEIGHBORS.show && NEIGHBORS.url) parts.unshift(NEIGHBORS.name);
+  $("#freeText").textContent = (parts.length ? joinAr(parts) : "منتجات إدراك تنزل قريباً") + " وباقي المنتجات تنزل تباعاً";
 
   $("#freeChips").innerHTML = SUBJECTS.map(s =>
     `<a class="chip" href="#${s.id}">${s.name}</a>`).join("") +
@@ -451,13 +519,14 @@ function renderSubject(id){
   $("#svDesc").textContent = s.desc;
   const card = p => `
     <button class="pcard" data-open="${p.id}" data-subj="${s.id}">
-      <span class="badge ${p.paid?'paid':'free'}">${p.paid?'مدفوع + عينة':'مجاني'}</span>
+      <span class="badge ${availIn(p.id,s.id)?'free':'soon'}">${availIn(p.id,s.id)?'متاح مجاناً':'قريباً'}</span>
       <span class="pi ${p.tone}">${p.icon}</span>
       <h4>${p.name}</h4><small>${p.desc}</small>
     </button>`;
+  const on = p => availIn(p.id, s.id);
   $("#svBody").innerHTML =
-    `<div class="group-t">المنتجات الأساسية</div><div class="pgrid">${PRODUCTS.filter(p=>p.core).map(card).join("")}</div>
-     <div class="group-t">إضافات للطالب</div><div class="pgrid">${PRODUCTS.filter(p=>!p.core).map(card).join("")}</div>
+    `<div class="group-t">المنتجات الأساسية</div><div class="pgrid">${byAvail(PRODUCTS.filter(p=>p.core),on).map(card).join("")}</div>
+     <div class="group-t">إضافات للطالب</div><div class="pgrid">${byAvail(PRODUCTS.filter(p=>!p.core),on).map(card).join("")}</div>
      <div style="margin:26px 0 10px"><a href="#" class="btn wa block js-wa" data-msg="مرحبا أستاذ يوسف أريد الاستفسار عن منتجات مادة ${s.name}"><svg><use href="#wa"/></svg>اسأل عن منتجات ${s.name}</a></div>`;
 }
 
@@ -512,6 +581,7 @@ function route(){
 document.addEventListener("click", e => {
   const wa = e.target.closest(".js-wa");
   if(wa){ wa.href = waUrl(wa.dataset.msg || "مرحبا أستاذ يوسف"); wa.target="_blank"; wa.rel="noopener"; return; }
+  if(e.target.closest("[data-wait]")){ toast("تنزل الجمعة 11 كانون الأول إن شاء الله"); return; }
   const soon = e.target.closest(".js-soon,[data-soon]");
   if(soon){ e.preventDefault(); toast("قريباً إن شاء الله"); return; }
   const op = e.target.closest("[data-open]");
