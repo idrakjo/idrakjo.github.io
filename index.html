@@ -191,6 +191,10 @@ section.sec{padding:34px 0}
 .mini.o{background:#25D366;color:#fff}
 .mini.f{background:var(--mint);color:var(--mint-d);grid-column:1/-1}
 .mini svg{width:16px;height:16px}
+.item.seen{border-color:var(--mint-d);background:#F6FBF8}
+.seen-tag{font-size:11px;font-weight:800;background:var(--mint);color:var(--mint-d);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--muted);background:var(--cream);border-radius:12px;padding:8px 12px;margin:-4px 0 12px;line-height:1.6}
+.sheet-back{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border-radius:14px;background:var(--navy-l);color:var(--navy);font-weight:800;font-size:15px;margin-top:4px}
 .soon-tag{font-size:11px;font-weight:800;background:#F1F1F1;color:#888;padding:2px 8px;border-radius:999px}
 
 /* floating wa */
@@ -465,9 +469,13 @@ const byAvail = (list, f) => list.filter(f).concat(list.filter(p => !f(p)));
 
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200); }
 
-function linkBtn(url, cls, label, iconWa){
+/* ما فتحه الطالب سابقاً يحفظ في جهازه فقط حتى يجد مكانه في القائمة حين يرجع */
+const SEEN_KEY = "idrak_seen";
+function seenGet(){ try{ return JSON.parse(localStorage.getItem(SEEN_KEY)||"{}"); }catch(e){ return {}; } }
+function seenAdd(k){ try{ const o=seenGet(); o[k]=Date.now(); localStorage.setItem(SEEN_KEY, JSON.stringify(o)); }catch(e){} }
+function linkBtn(url, cls, label, iconWa, key){
   const ic = iconWa ? '<svg><use href="#wa"/></svg>' : '';
-  if(url) return `<a class="mini ${cls}" href="${url}" target="_blank" rel="noopener">${ic}${label}</a>`;
+  if(url) return `<a class="mini ${cls}" href="${url}" target="_blank" rel="noopener"${key?` data-seen="${key}"`:''}>${ic}${label}</a>`;
   return `<button class="mini ${cls} js-soon">${label}</button>`;
 }
 
@@ -549,11 +557,23 @@ function productSheet(pid, sid){
   } else {
     const own = (p.items||[]).filter(it => L[it.id]);
     const list = own.length ? own : [{id:null, name:p.name}];
+    const seen = seenGet();
+    let last = null, lastT = 0;
+    if(list.some(it => (it.id ? (L[it.id]||{}) : L).open))
+      body += `<div class="hint">يفتح في صفحة جديدة · وللعودة إلى هذه القائمة اضغط زر الرجوع في جوالك أو ارجع إلى صفحة إدراك</div>`;
     body += `<div class="items">` + list.map(it => {
       const l = it.id ? (L[it.id]||{}) : L;
-      return `<div class="item"><div class="ih"><div>${it.sub?`<small style="display:block;color:var(--orange-d);font-size:12px;font-weight:800;line-height:1.4">${it.sub}</small>`:''}<b>${it.name}</b></div>${l.open?'<span class="badge free" style="position:static">مجاني</span>':'<span class="soon-tag">قريباً</span>'}</div>
-      <div class="row">${linkBtn(l.open,'f', p.id==="games" ? '🎮 العب الآن' : p.id==="summaries" ? '📄 افتح الملخص' : 'افتح الآن')}</div></div>`;
+      const key = `${sid}/${pid}/${it.id||"main"}`;
+      const was = seen[key];
+      if(was && was > lastT){ lastT = was; last = key; }
+      const tag = !l.open ? '<span class="soon-tag">قريباً</span>' : was ? '<span class="seen-tag">✓ فتحته</span>' : '<span class="badge free" style="position:static">مجاني</span>';
+      return `<div class="item${was&&l.open?' seen':''}" data-key="${key}"><div class="ih"><div>${it.sub?`<small style="display:block;color:var(--orange-d);font-size:12px;font-weight:800;line-height:1.4">${it.sub}</small>`:''}<b>${it.name}</b></div>${tag}</div>
+      <div class="row">${linkBtn(l.open,'f', p.id==="games" ? '🎮 العب الآن' : p.id==="summaries" ? '📄 افتح الملخص' : 'افتح الآن', false, key)}</div></div>`;
     }).join("") + `</div>`;
+    body += `<button class="sheet-back js-close">→ رجوع إلى ${s.name}</button>`;
+    openSheet(body);
+    if(last){ const el = document.querySelector(`.item[data-key="${last}"]`); if(el) setTimeout(()=>el.scrollIntoView({block:"center"}), 320); }
+    return;
   }
   openSheet(body);
 }
@@ -565,12 +585,36 @@ function pickSubjectSheet(pid){
 }
 
 /* ---------- router ---------- */
+/* التنقل
+   #psychology            صفحة المادة
+   #psychology/summaries  صفحة المادة ونافذة المنتج مفتوحة فوقها
+   فزر الرجوع في الجوال وزر الإغلاق يعيدان الطالب إلى صفحة المادة لا إلى الرئيسية
+   وإن أعاد المتصفح تحميل الصفحة بعد فتح ملف ترجع النافذة كما كانت */
+let curSubj = null, sheetPushed = false;
+function openProduct(pid, sid){
+  const target = "#" + sid + "/" + pid;
+  if(location.hash === target){ productSheet(pid, sid); return; }
+  sheetPushed = (curSubj === sid); location.hash = target;
+}
+function closeProduct(){
+  const h = decodeURIComponent(location.hash.replace("#",""));
+  if(h.includes("/")){
+    if(sheetPushed){ sheetPushed = false; history.back(); }
+    else location.replace("#" + h.split("/")[0]);
+  } else closeSheet();
+}
 function route(){
-  const h = location.hash.replace("#","");
+  const raw = decodeURIComponent(location.hash.replace("#",""));
+  const [h, pid] = raw.split("/");
   closeSheet();
+  if(!pid) sheetPushed = false;
   if(subj(h)){
-    $("#v-home").classList.remove("on"); renderSubject(h); $("#v-subject").classList.add("on"); window.scrollTo(0,0);
+    const fresh = curSubj !== h || !$("#v-subject").classList.contains("on");
+    if(fresh){ $("#v-home").classList.remove("on"); renderSubject(h); $("#v-subject").classList.add("on"); window.scrollTo(0,0); }
+    curSubj = h;
+    if(pid && prod(pid)) productSheet(pid, h);
   } else {
+    curSubj = null;
     $("#v-subject").classList.remove("on"); $("#v-home").classList.add("on");
     if(h && document.getElementById(h)) setTimeout(()=>document.getElementById(h).scrollIntoView({behavior:"smooth"}),50);
     else window.scrollTo(0,0);
@@ -585,14 +629,16 @@ document.addEventListener("click", e => {
   const soon = e.target.closest(".js-soon,[data-soon]");
   if(soon){ e.preventDefault(); toast("قريباً إن شاء الله"); return; }
   const op = e.target.closest("[data-open]");
-  if(op){ productSheet(op.dataset.open, op.dataset.subj); return; }
+  if(op){ closeSheet(); openProduct(op.dataset.open, op.dataset.subj); return; }
   const pk = e.target.closest("[data-pick]");
   if(pk){ pickSubjectSheet(pk.dataset.pick); return; }
-  if(e.target.closest(".close") || e.target.id==="overlay"){ closeSheet(); return; }
+  const sn = e.target.closest("[data-seen]");
+  if(sn){ seenAdd(sn.dataset.seen); const it = sn.closest(".item"); if(it){ it.classList.add("seen"); const t = it.querySelector(".badge.free"); if(t){ t.className="seen-tag"; t.textContent="✓ فتحته"; } } return; }
+  if(e.target.closest(".close,.js-close") || e.target.id==="overlay"){ closeProduct(); return; }
   const sc = e.target.closest(".js-scroll");
   if(sc && location.hash==="#subjects"){ e.preventDefault(); $("#subjects").scrollIntoView({behavior:"smooth"}); }
 });
-document.addEventListener("keydown", e => { if(e.key==="Escape") closeSheet(); });
+document.addEventListener("keydown", e => { if(e.key==="Escape") closeProduct(); });
 document.querySelectorAll(".js-wa").forEach(a => { a.href = waUrl(a.dataset.msg||"مرحبا أستاذ يوسف"); a.target="_blank"; a.rel="noopener"; });
 
 renderHome();
