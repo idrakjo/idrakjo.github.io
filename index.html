@@ -168,6 +168,22 @@ section.sec{padding:34px 0}
 .neigh.wait{background:var(--navy);box-shadow:0 6px 0 var(--navy-d)}
 .neigh.wait .arr{color:var(--navy)}
 .neigh.wait .new{background:var(--orange)}
+/* هدايا جيل 2010 وقنوات واتساب — أعلى الرئيسية */
+.gifts{max-width:560px;margin:0 auto 16px;background:var(--navy);color:#fff;border-radius:24px;padding:16px 14px 18px;text-align:center;box-shadow:0 6px 0 var(--navy-d);scroll-margin-top:80px}
+.gifts h2{font-family:'Lalezar';font-weight:400;font-size:29px;line-height:1.2}
+.gifts>p{font-size:14px;font-weight:500;opacity:.92;margin-bottom:12px}
+.gifts .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gift{background:#fff;color:var(--ink);border-radius:18px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s}
+.gift:active{transform:scale(.98)}
+.gift .gi{font-size:30px;line-height:1.2}
+.gift b{font-size:16px;font-weight:800;line-height:1.3;color:var(--navy)}
+.gift small{font-size:12.5px;color:var(--muted);line-height:1.45;margin-bottom:8px}
+.gift .gb{margin-top:auto;width:100%;background:var(--orange);color:var(--navy-d);border-radius:12px;padding:10px 6px;font-weight:800;font-size:15px;line-height:1.3}
+.chans{max-width:560px;margin:0 auto 26px}
+.chans p{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.chans .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chan{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;background:#fff;border:2px solid #25D366;border-radius:14px;padding:8px;font-size:14px;font-weight:800;line-height:1.3;color:var(--ink)}
+.chan svg{flex:0 0 20px;width:20px;height:20px;color:#1DA851}
 .badge.soon{background:#F1F1F1;color:#888}
 .subj .av{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:10px}
 
@@ -240,6 +256,8 @@ footer .brand{justify-content:center;margin-bottom:6px}
   <div class="hero">
     <div class="band o"></div><div class="band n"></div>
     <div class="wrap">
+      <div id="gifts"></div>
+      <div id="channels"></div>
       <div id="neighbors"></div>
       <span class="tape">توجيهي أردني</span>
       <h1><img src="img/stacked.svg" alt="إدراك" class="hero-logo"></h1>
@@ -350,6 +368,25 @@ const NEIGHBORS = {
   url: "https://idrakjo.github.io/files/jiran/mukathaf-jiran.pdf",   // ضع رابط الملف هنا
   ready: "مجانية مع امتحان تدريبي لكل وحدة برمز QR",
   wait: "تنزل مجاناً الجمعة 11 كانون الأول"
+};
+
+/* هدايا جيل 2010 — أول شيء في الصفحة الرئيسية
+   رابطها المباشر https://idrakjo.github.io/#gifts
+   show:false يخفي القسم كاملاً */
+const GIFTS = {
+  show: true,
+  title: "🎁 هدايا جيل 2010",
+  sub: "هديتان مجانيتان لعطلتك واختيار حقلك",
+  items:[
+    { icon:"🗓️", name:"خطة العطلة", desc:"25 يوماً مع طريقة اختيار الحقل", btn:"افتح الخطة", url:"https://idrakjo.github.io/files/2010/khotta-otla-2010.pdf" },
+    { icon:"🎮", name:"أي حقل بيشبهك", desc:"لعبة تساعدك على اختيار الحقل", btn:"العب الآن", url:"https://idrakjo.github.io/games/ay-haql/" }
+  ]
+};
+
+/* قنوات واتساب — تظهر في الرئيسية وفي صفحة كل مادة */
+const CHANNELS = {
+  psychology:"https://whatsapp.com/channel/0029Vb9IHXt6WaKhu9qetx3A",
+  finance:"https://whatsapp.com/channel/0029VbE12dwAojYueA2ohN3S"
 };
 
 const SUBJECTS = [
@@ -491,7 +528,16 @@ function renderNeighbors(){
     : `<button class="neigh wait" data-wait="1">${inner}</button>`;
 }
 
+function renderGifts(){
+  const G = GIFTS;
+  $("#gifts").innerHTML = !G.show ? "" : `<div class="gifts"><h2>${G.title}</h2><p>${G.sub}</p><div class="two">${G.items.map(g=>`
+    <a class="gift" href="${g.url}" target="_blank" rel="noopener"><span class="gi">${g.icon}</span><b>${g.name}</b><small>${g.desc}</small><span class="gb">${g.btn}</span></a>`).join("")}</div></div>`;
+  $("#channels").innerHTML = `<div class="chans"><p>تابع قنوات إدراك على واتساب</p><div class="two">${SUBJECTS.filter(s=>CHANNELS[s.id]).map(s=>`
+    <a class="chan" href="${CHANNELS[s.id]}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg><span>${s.name}</span></a>`).join("")}</div></div>`;
+}
+
 function renderHome(){
+  renderGifts();
   renderNeighbors();
   $("#subjectCards").innerHTML = SUBJECTS.map(s => { const av = availNames(s.id); return `
     <a class="subj ${s.color}" href="#${s.id}">
@@ -535,7 +581,8 @@ function renderSubject(id){
   $("#svBody").innerHTML =
     `<div class="group-t">المنتجات الأساسية</div><div class="pgrid">${byAvail(PRODUCTS.filter(p=>p.core),on).map(card).join("")}</div>
      <div class="group-t">إضافات للطالب</div><div class="pgrid">${byAvail(PRODUCTS.filter(p=>!p.core),on).map(card).join("")}</div>
-     <div style="margin:26px 0 10px"><a href="#" class="btn wa block js-wa" data-msg="مرحبا أستاذ يوسف أريد الاستفسار عن منتجات مادة ${s.name}"><svg><use href="#wa"/></svg>اسأل عن منتجات ${s.name}</a></div>`;
+     ${CHANNELS[s.id]?`<div style="margin:26px 0 0"><a class="chan" href="${CHANNELS[s.id]}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg><span>تابع قناة ${s.name} على واتساب</span></a></div>`:''}
+     <div style="margin:14px 0 10px"><a href="#" class="btn wa block js-wa" data-msg="مرحبا أستاذ يوسف أريد الاستفسار عن منتجات مادة ${s.name}"><svg><use href="#wa"/></svg>اسأل عن منتجات ${s.name}</a></div>`;
 }
 
 /* ---------- sheet ---------- */

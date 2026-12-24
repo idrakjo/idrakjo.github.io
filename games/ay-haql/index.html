@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أي حقل بيشبهك | إدراك</title>
+<meta name="description" content="لعبة تفاعلية لجيل 2010 عن اختيار حقل التوجيهي من إدراك">
+<link rel="icon" href="../../img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FBF8F3,#0B1A3F);--card:light-dark(#fff,#132a5e);--ink:light-dark(#0F2557,#FBF8F3);--soft:light-dark(#4a5a80,#c9d3ee);--blue:#1C3F94;--navy:#0F2557;--org:#F28A1E;--line:light-dark(#d9deeb,#2a417a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Cairo,Tajawal,sans-serif;line-height:1.15;margin:0}
+header{background:var(--navy);color:#FBF8F3;padding:18px 18px 22px}
+header .tag{color:var(--org);font-family:Cairo;font-weight:700;font-size:14px}
+header h1{font-size:34px;font-weight:900;margin-top:4px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.m{font-size:13px;color:var(--soft);text-align:center}
+.m .bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.m .bar i{display:block;height:100%;width:0;transition:width .5s}
+.prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 14px}
+.prog i{display:block;height:100%;background:var(--org);transition:width .4s}
+.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:0 6px 24px #0f255722;border:1px solid var(--line)}
+.who{font-family:Cairo;font-weight:700;color:var(--org);font-size:15px}
+.card h2{font-size:24px;font-weight:900;margin:6px 0 14px}
+button{font:inherit;cursor:pointer}
+.opt{display:block;width:100%;text-align:start;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:13px 15px;margin:9px 0;min-height:48px;font-weight:700}
+.opt:hover,.opt:focus-visible{border-color:var(--blue);outline:none}
+.insight{margin-top:14px;background:var(--navy);color:#FBF8F3;border-radius:16px;padding:14px 16px}
+.insight b{color:var(--org);font-family:Cairo}
+.go{background:var(--org);color:#0F2557;border:0;border-radius:40px;padding:13px 26px;font-family:Cairo;font-weight:900;font-size:18px;margin-top:14px;min-height:48px}
+.go.sec{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.hero{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.hero .dot{width:74px;height:74px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-family:Cairo;font-weight:900;font-size:30px}
+.big{font-size:30px;font-weight:900}
+.row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:15px}
+.row span{width:88px;flex:none}.row .bar{flex:1;height:14px;background:var(--line);border-radius:9px;overflow:hidden}.row .bar i{display:block;height:100%}
+.box{border-radius:16px;padding:14px 16px;margin:12px 0;border:2px solid var(--line)}
+.box.o{border-color:var(--org)}
+.links a{display:block;text-decoration:none;background:var(--blue);color:#fff;border-radius:14px;padding:12px 16px;margin:8px 0;font-weight:800;min-height:48px}
+.links a.gift{background:var(--org);color:#0F2557}
+.links a small{display:block;font-weight:500;opacity:.85}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+.start p{margin:8px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="tag">غرفة القيادة · إدراك</div><h1>أي حقل بيشبهك</h1><div>عشر مواقف من حياتكم هالأيام · اختاروا بصراحة</div></header>
+<main>
+<div class="meters" id="meters"></div>
+<div class="prog"><i id="prog" style="width:0"></i></div>
+<div id="view"></div>
+<p class="note">هاي لعبة للتفكير مش اختبار رسمي وما بتحدد حقلكم · القرار بعد ما تقروا تعليمات الوزارة وتحكوا مع أهلكم ومرشد المدرسة · ما في ولا معلومة بتنحفظ أو بتنبعت لأي مكان</p>
+</main>
+<script>
+{
+const V={p:['الأهل','#7B4FB3'],f:['الصحاب','#1C3F94'],x:['الخوف والناس','#C0392B'],o:['صوتكم','#F28A1E']};
+const F={
+ H:{k:'ص',n:'الحقل الصحي',c:'#0E8C7A',d:'بتحبوا تفهموا جسم الإنسان وتساعدوا الناس يرتاحوا · صبركم ودقتكم نقطة قوتكم',e:'الطب والتمريض والصيدلة والعلاج والتغذية',ai:'الذكاء الاصطناعي رح يساعد بالتشخيص والتحاليل بس اللمسة الإنسانية والقرار والمسؤولية بتضل إلكم · تعلموا تشتغلوا معه مش تخافوا منه'},
+ S:{k:'ع',n:'حقل العلوم والهندسة والتكنولوجيا',c:'#1C3F94',d:'بتحبوا تفكوا المشكلة لقطع وتبنوا حل بيشتغل · فضولكم بالأجهزة والأرقام نقطة قوتكم',e:'الهندسة والبرمجة والعلوم والطاقة',ai:'الذكاء الاصطناعي بيكتب كود وبيحسب أسرع من أي حدا · فقيمتكم بفهم المشكلة صح وبناء الحل وتعلم الأدوات الجديدة كل سنة'},
+ B:{k:'أ',n:'حقل الأعمال',c:'#F28A1E',d:'بتحبوا تخططوا وتديروا وتشوفوا الفرصة قبل غيركم · جرأتكم بالقرار نقطة قوتكم',e:'الإدارة والمحاسبة والتسويق والريادة',ai:'الذكاء الاصطناعي رح ياخد الشغل المكرر بالأرقام والتقارير · فقيمتكم بالقرار والتواصل وفهم الناس وإدارة المصاري'},
+ L:{k:'ل',n:'حقل اللغات والعلوم الإنسانية والاجتماعية',c:'#7B4FB3',d:'بتحبوا تفهموا الإنسان والمجتمع وتوصلوا الفكرة بالكلمة · إحساسكم بالناس نقطة قوتكم',e:'اللغات والإعلام وعلم النفس والتعليم والعمل الاجتماعي',ai:'الترجمة والكتابة السريعة صارت أسهل على الآلة · فقيمتكم بفهم الإنسان والثقافة والتفكير الناقد والإقناع'}
+};
+const Q=[
+ {w:'يوم فاضي',t:'يوم جمعة بدون جوال ولا دراسة شو بتعملوا',a:[['بتساعدوا حدا بالبيت مريض أو صغير وبتهتموا فيه','o',{H:2}],['بتفكوا جهاز وبتركبوه أو بتجربوا برنامج جديد','o',{S:2}],['بتخططوا لمشروع صغير أو بتبيعوا إشي','o',{B:2}],['بتكتبوا أو بتقروا أو بتحكوا مع الناس عن حياتهم','o',{L:2}]]},
+ {w:'على الغدا',t:'أهلكم بيحكوا يا الطب يا الهندسة وغيرها ما إله مستقبل',a:[['معهم حق هم أدرى بمصلحتنا','p',{H:1,S:1}],['بتسكتوا وجواتكم إشي تاني','x',{}],['بتحكولهم بهدوء شو بتحبوا وبتطلبوا يسمعوكم للآخر','o',{}]],i:['توكيد الذات','إنكم تحكوا رأيكم باحترام بدون صراخ وبدون سكوت · الأهل غالبا بيخافوا عليكم مش ضدكم · واسمعوا رأيهم بعد ما تعرفوا رأيكم إنتو']},
+ {w:'شغل جماعي',t:'مشروع جماعي بالمدرسة شو الدور اللي بتلاقوا حالكم فيه',a:[['اللي بيبحث عن المعلومة العلمية الصح وبيدقق فيها','o',{H:2}],['اللي بيبني التصميم والتقنية','o',{S:2}],['اللي بيرتب الخطة والوقت والمصاري','o',{B:2}],['اللي بيكتب وبيقدم وبيقنع','o',{L:2}]]},
+ {w:'صاحبكم المقرب',t:'يلا نختار نفس الحقل عشان نضل مع بعض',a:[['أكيد وين ما بتروح بروح','f',{}],['بتفكروا فيها بجد لأنه الوحدة صعبة','f',{}],['الصحبة بتضل بس الحقل لازم يشبهني أنا','o',{}]],i:['ضغط الأقران','بدنا ننتمي للمجموعة وهاد طبيعي · بس الصحبة الحقيقية بتعيش حتى لو كل واحد بصف']},
+ {w:'فيديو',t:'أي فيديو بتكملوه للآخر بدون ما تقلبوا',a:[['دكتور بيشرح كيف القلب بيشتغل','o',{H:2}],['حدا بيبني روبوت أو تطبيق','o',{S:2}],['شاب بدأ مشروع من الصفر','o',{B:2}],['قصة شعب وثقافته ولغته','o',{L:2}]]},
+ {w:'عزومة القرايب',t:'عمكم بيسأل قدام الكل شو بدك تصير والكل بيستنى',a:[['بتحكوا التخصص اللي بيبيض الوجه قدامهم','x',{H:1,S:1}],['بتحكوا نفس اللي حكاه ابن عمكم','x',{}],['بتقولوا لسا بكتشف حالي وبعرف قريب','o',{}]],i:['المقارنة الاجتماعية','لما نقيس حالنا بالناس بنختار اللي بيرضيهم ساعة العزومة · والحقل بيرافقكم سنين بعدها']},
+ {w:'مشكلة',t:'لو بإيدكم تحلوا مشكلة وحدة بالعالم شو بتختاروا',a:[['ناس مش لاقية علاج','o',{H:2}],['أزمة المي والطاقة والسير','o',{S:2}],['شباب مش لاقيين شغل','o',{B:2}],['ناس مش فاهمة بعض','o',{L:2}]]},
+ {w:'ريل',t:'شفتوا ريل بيقول الذكاء الاصطناعي رح ياخد كل الوظايف',a:[['بتنصدموا وبتقرروا تختاروا أي إشي مضمون','x',{}],['بتسكروا الموضوع ومش فارقة معكم','x',{}],['بتسألوا شو المهارات اللي الآلة ما بتعملها وبتتعلموها بأي حقل','o',{}]],i:['الذكاء الاصطناعي','داخل على كل التخصصات وما في حقل مضمون مية بالمية · اللي بيكسب هو اللي بيحب اللي بيتعلمه وبيضل يتعلم وبيعرف يشتغل مع الآلة']},
+ {w:'مدح',t:'أحلى مدح بيفرحكم من القلب',a:[['إنت بتريح اللي حواليك','o',{H:2}],['إنت عبقري بحل المشاكل','o',{S:2}],['إنت شاطر بالتدبير والبزنس','o',{B:2}],['كلامك بيوصل للقلب','o',{L:2}]]},
+ {w:'نصيحة',t:'حدا قالكم اختاروا الحقل اللي فيه مصاري وخلص',a:[['معه حق المصاري أهم إشي','x',{B:1}],['بتحبوا تختاروا اللي بتحبوه بس قلقانين من المصاري','x',{}],['بتختاروا اللي بيشبهكم وبتتعلموا كيف تديروا مصاريكم بأي شغل','o',{}]],i:['الأرزاق على ربنا','الرزق مش مربوط بتخصص · ناس كثير نجحت بحقول ما حدا توقعها · واللي بيعرف يدير مصاريه بيرتاح بأي دخل · وهاد اللي بتعلمه الثقافة المالية']}
+];
+const $=id=>document.getElementById(id);
+let S={i:-1,sc:{H:0,S:0,B:0,L:0},v:{p:0,f:0,x:0,o:0},ins:null};
+function meters(){const t=Math.max(1,S.v.p+S.v.f+S.v.x+S.v.o);$('meters').innerHTML=Object.keys(V).map(k=>`<div class="m">${V[k][0]}<div class="bar"><i style="width:${S.v[k]/t*100}%;background:${V[k][1]}"></i></div></div>`).join('');$('prog').style.width=(Math.max(0,S.i)/Q.length*100)+'%'}
+function show(){meters();
+ if(S.i===-1)return start();
+ if(S.i>=Q.length)return result();
+ const q=Q[S.i];
+ let h=`<div class="card"><div class="who">${S.i+1} من ${Q.length} · ${q.w}</div><h2>${q.t}</h2>`;
+ if(S.ins!==null){h+=`<div class="insight"><b>${q.i[0]}</b><br>${q.i[1]}</div><button class="go" id="nx">كملوا</button>`}
+ else h+=q.a.map((a,k)=>`<button class="opt" data-k="${k}">${a[0]}</button>`).join('');
+ $('view').innerHTML=h+'</div>';
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+ if($('nx'))$('nx').onclick=()=>{S.ins=null;S.i++;show();scrollTo(0,0)};
+}
+function pick(k){const q=Q[S.i],a=q.a[k];S.v[a[1]]++;for(const f in a[2])S.sc[f]+=a[2][f];
+ if(q.i){S.ins=k;show()}else{S.i++;show()}}
+function start(){$('view').innerHTML=`<div class="card start"><h2>تلات أصوات براسكم ارتاحوا بلشوا اختاروا حقل</h2><p>بهاللعبة رح تمروا بعشر مواقف · بعضها عنكم إنتو وبعضها عن اللي حواليكم · والعدادات فوق بتوريكم مين عم يشد قراراتكم وإنتو بتلعبوا</p><p>وبالآخر بتشوفوا الحقل الأقرب إلكم ومين كان بيقود</p><button class="go" id="st">يلا نبلش</button></div>`;$('st').onclick=()=>{S.i=0;show()}}
+function result(){
+ const r=Object.keys(F).sort((a,b)=>S.sc[b]-S.sc[a]),f=F[r[0]],g=F[r[1]],tie=S.sc[r[0]]===S.sc[r[1]];
+ const own=S.v.o;
+ const lead=['p','f','x'].sort((a,b)=>S.v[b]-S.v[a])[0];
+ let msg=own>=8?'صوتكم إنتو هو اللي بيقود · وهاد أهم من أي نتيجة':own>=6?'صوتكم موجود بس في أصوات تانية عالية · خذوا ربع ساعة باليوم تسمعوا حالكم':'أغلب قراراتكم كانت بصوت '+V[lead][0]+' · جربوا تلعبوها مرة تانية بصوتكم إنتو';
+ $('view').innerHTML=`<div class="card">
+ <div class="who">الحقل الأقرب إلكم</div>
+ <div class="hero"><div class="dot" style="background:${f.c}">${f.k}</div><div class="big" style="color:${f.c}">${f.n}</div></div>
+ <p>${f.d}</p><p><b>شغل قريب منه مثل</b> ${f.e}</p>
+ ${tie?`<p><b>وبنفس القرب</b> ${g.n} · يعني عندكم وجهين والقرار إلكم</p>`:`<p><b>وبعده</b> ${g.n}</p>`}
+ <div class="box o"><b>والذكاء الاصطناعي</b><br>${f.ai}</div>
+ <h3 style="margin-top:16px">مين قاد قراراتكم</h3>
+ ${Object.keys(V).map(k=>`<div class="row"><span>${V[k][0]}</span><div class="bar"><i style="width:${S.v[k]/Q.length*100}%;background:${V[k][1]}"></i></div><b>${S.v[k]}</b></div>`).join('')}
+ <p>${msg}</p>
+ <div class="insight"><b>تذكروا</b><br>ما في حقل مضمون وما في حقل فاشل · الأرزاق على ربنا مش على التخصص · واللي بيكسب هو اللي بيحب اللي بيتعلمه وبيضل يتعلم</div>
+ <button class="go" id="again">العبوها مرة تانية</button> <button class="go sec" id="cp">انسخوا نتيجتكم</button> <span id="cpm" class="note"></span>
+ </div>
+ <div class="card" style="margin-top:16px">
+ <div class="who">مين ورا اللعبة</div><h2>الأستاذ يوسف العقيلي</h2>
+ <p>معلم علوم النفس والاجتماع والثقافة المالية للتوجيهي · علم النفس بيعلمكم تفهموا حالكم والثقافة المالية بتعلمكم تديروا مصاريكم · وهدول بينفعوكم بأي حقل بتختاروه</p>
+ <div class="links"><a class="gift" href="https://idrakjo.github.io/files/2010/khotta-otla-2010.pdf">🎁 افتحوا خطة العطلة<small>هديتكم التانية · 25 يوم لحد 23 كانون الثاني ببلاش</small></a>
+ <a href="https://whatsapp.com/channel/0029Vb9IHXt6WaKhu9qetx3A">قناة علوم النفس والاجتماع<small>تابعونا على واتساب</small></a>
+ <a href="https://whatsapp.com/channel/0029VbE12dwAojYueA2ohN3S">قناة الثقافة المالية<small>تابعونا على واتساب</small></a>
+ <a href="https://idrakjo.github.io">موقع إدراك<small>idrakjo.github.io</small></a></div></div>`;
+ $('again').onclick=()=>{S={i:-1,sc:{H:0,S:0,B:0,L:0},v:{p:0,f:0,x:0,o:0},ins:null};show();scrollTo(0,0)};
+ $('cp').onclick=()=>{const t='حقلي الأقرب حسب لعبة أي حقل بيشبهك من إدراك: '+f.n+' · وصوتي قاد '+own+' من '+Q.length+' قرارات · جربوها https://idrakjo.github.io';navigator.clipboard.writeText(t).then(()=>$('cpm').textContent='انتسخت',()=>$('cpm').textContent=t)};
+}
+show();
+}
+</script></body></html>
